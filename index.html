@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="昨夜の睡眠データから、今日の夢を創作的に推測するデモアプリです。">
+  <title>自動夢占いデモ</title>
+  <link rel="stylesheet" href="style.css?v=ai-test1">
+  <script src="script.js?v=ai-test1" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="自動夢占いデモ ホーム">
+        <span class="brand-mark" aria-hidden="true">☼</span>
+        <span>自動夢占いデモ</span>
+      </a>
+      <span class="header-note">おはようございます</span>
+    </header>
+
+    <section class="view home-view" id="home-view">
+      <div class="morning-art" aria-hidden="true">
+        <span class="sun"></span>
+        <span class="hill hill-back"></span>
+        <span class="hill hill-front"></span>
+        <span class="art-sparkle sparkle-one">✦</span>
+        <span class="art-sparkle sparkle-two">✧</span>
+      </div>
+      <p class="eyebrow">A GENTLE MORNING RITUAL</p>
+      <h1>昨夜の眠りから<br>夢の物語を</h1>
+      <p class="intro">睡眠のリズムをヒントに、<br>今日のあなたへの小さなメッセージをお届けします。</p>
+      <button class="primary-button start-button" id="start-button" type="button">
+        <span>睡眠データを取得</span>
+        <span class="button-arrow" aria-hidden="true">→</span>
+      </button>
+      <button class="secondary-button setup-button" id="setup-button" type="button">
+        <span aria-hidden="true">⚙</span> 初期設定（初めての方はこちら）
+      </button>
+      <p class="setup-note">AI版のショートカットを初回のみ追加してください。<br>初期設定リンクの準備中は、架空の睡眠データでお試しください。</p>
+      <p class="privacy-note"><span aria-hidden="true">✳</span> 占いには睡眠の集計情報を外部AIへ送信します。氏名・日時は送信しません。</p>
+      <button class="secondary-button setup-button" id="sample-button" type="button">架空の睡眠データで試す</button>
+      <p class="privacy-note" id="home-status" role="status"></p>
+    </section>
+
+    <section class="view gate-view" id="gate-view" hidden>
+      <p class="eyebrow">BEFORE WE BEGIN</p>
+      <h1>夢の物語を準備する</h1>
+      <p id="gate-summary" class="intro"></p>
+      <div class="main-card gate-card">
+        <label class="consent-label"><input type="checkbox" id="ai-consent"> 睡眠の集計情報をCloudflare Workers、OpenRouterおよびAI提供元へ送信して占いを生成することに同意します。日時・元のJSONは送信しません。外部サービスでの安全対策等による保持の可能性があります。実データの利用は提供元の規約・データ保護条件を確認してから行ってください。</label>
+        <button class="primary-button" id="generate-button" type="button">夢占いを生成　✦</button>
+        <p id="gate-status" role="status"></p>
+        <button class="secondary-button" id="gate-back" type="button">最初に戻る</button>
+      </div>
+    </section>
+
+    <section class="view loading-view" id="loading-view" hidden aria-live="polite">
+      <div class="loading-orbit" aria-hidden="true">
+        <span class="orbit-sun"></span>
+        <span class="orbit-dot"></span>
+      </div>
+      <p class="eyebrow">A MOMENT, PLEASE</p>
+      <h1 class="loading-title" id="loading-title">準備しています</h1>
+      <p class="loading-message" id="loading-message"></p>
+      <div class="loading-track" aria-hidden="true"><span></span></div>
+      <p class="loading-caption" id="loading-caption">ショートカットの実行を完了してください</p>
+      <button class="secondary-button" id="cancel-button" type="button">最初に戻る</button>
+    </section>
+
+    <section class="view result-view" id="result-view" hidden>
+      <div class="result-heading">
+        <p class="eyebrow">YOUR MORNING DREAM</p>
+        <h1>今日の夢だより</h1>
+        <p>眠りの記録から生まれた、創作の夢占いです。</p>
+      </div>
+
+      <figure class="dream-figure" id="dream-figure">
+        <figcaption class="image-label">0. 夢のイメージ画像（共通のイメージ）</figcaption>
+        <div class="dream-image-frame" id="dream-image-frame">
+          <div class="image-placeholder" aria-hidden="true">
+            <span class="placeholder-sun"></span>
+            <span class="placeholder-bird">⌁</span>
+            <span class="placeholder-hill"></span>
+          </div>
+          <img class="dream-image" id="dream-image" alt="夢をイメージした風景のサンプル">
+          <span class="image-caption">Illustration / sample</span>
+        </div>
+      </figure>
+
+      <article class="main-card">
+        <section class="prediction-section">
+          <div class="section-heading">
+            <span class="section-number">1</span>
+            <h2>今日の夢の推測</h2>
+          </div>
+          <p id="prediction-text"></p>
+        </section>
+        <div class="card-divider"></div>
+        <section>
+          <div class="section-heading">
+            <span class="section-number section-number-peach">2</span>
+            <h2>今日のアドバイス</h2>
+          </div>
+          <ul class="advice-list" id="advice-list"></ul>
+        </section>
+      </article>
+
+      <div class="details-stack">
+        <details class="disclosure">
+          <summary>
+            <span class="section-number section-number-lavender">3</span>
+            <span>夢とアドバイスの根拠</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <ul class="disclosure-list" id="evidence-list"></ul>
+        </details>
+        <details class="disclosure">
+          <summary>
+            <span class="section-number section-number-sage">4</span>
+            <span>取得した睡眠データ</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="sleep-data-panel">
+            <p id="sleep-count"></p>
+            <pre id="sleep-json"></pre>
+            <label for="sleep-prompt">AIへ送信する集計情報（確認用）</label>
+            <textarea id="sleep-prompt" rows="6" readonly></textarea>
+            <button class="secondary-button" id="copy-prompt" type="button">集計情報をコピー</button>
+            <p id="copy-status" role="status"></p>
+          </div>
+        </details>
+        <details class="disclosure">
+          <summary>
+            <span class="section-number section-number-sage">5</span>
+            <span>データ上の注意事項</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <ul class="disclosure-list" id="caveats-list"></ul>
+        </details>
+      </div>
+
+      <p id="result-meta" class="demo-disclaimer"></p>
+      <p class="demo-disclaimer">夢の推測は睡眠データから創作したもので、実際の夢を断定するものではありません。</p>
+      <button class="secondary-button" id="reset-button" type="button">
+        <span aria-hidden="true">↺</span> 最初からやり直す
+      </button>
+      <footer class="result-footer">あなたの朝が、やさしく始まりますように <span aria-hidden="true">✦</span></footer>
+    </section>
+  </main>
+</body>
+</html>
