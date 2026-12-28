@@ -235,8 +235,5 @@ $("sample-button").addEventListener("click",()=>{
   const rows=stages.map(([stage,m])=>{const start=new Date(t).toISOString();t+=m*60000;return {start,end:new Date(t).toISOString(),stage};});
   renderSleepData(rows,true);
 });
-$("dream-image").addEventListener("load",()=>$("dream-image-frame").classList.add("has-image"));
-$("dream-image").addEventListener("error",()=>$("dream-image-frame").classList.remove("has-image"));
-$("dream-image").src="assets/dream_sample.png"; // なければCSSの仮イメージを表示
 window.addEventListener("hashchange", receiveSleepData);
 receiveSleepData();
